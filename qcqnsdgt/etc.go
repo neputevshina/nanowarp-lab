@@ -4,6 +4,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"math"
 	"os"
 
 	"golang.org/x/exp/constraints"
@@ -23,6 +24,13 @@ func make2[T any](j, i int) (v [][]T) {
 		v[j] = make([]T, i)
 	}
 	return
+}
+
+func bitsafe(v float64) float64 {
+	if v != v || math.IsInf(v, 0) {
+		return 0
+	}
+	return v
 }
 
 func dumpTexture[T constraints.Integer | constraints.Float](err error, data [][]T, topath string) error {

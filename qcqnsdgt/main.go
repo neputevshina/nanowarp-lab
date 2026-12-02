@@ -15,27 +15,30 @@ import (
 
 var ffile = flag.String("i", "", "input WAV `path`")
 var foffset = flag.Int("off", 0, "`offset` at which transform is calculated")
+var ff0 = flag.Float64("f0", 30, "fundamental frequency of the transform in `hz`")
+var fnfft = flag.Int("nfft", 16384, "nfft in `samples`")
+var freso = flag.Int("v", 96, "vertical resolution in bins per octave")
+var fq = flag.Float64("q", 10, "bandwidth in multiples of q")
 
 func main() {
 	flag.Parse()
-
-	const nfft = 1 << 14
-	const fs = 44100
-	const reso = 96          // Frequency bins per octave
-	const F0 = 4 * fs / nfft // Fundamental of this transform
-
-	nocts := math.Log2(nfft) // Number of octaves between F0 and Fs.
-	height := int(nocts * reso)
-	width := nfft // /2 + 1 // aka nbins
-
-	// I FUCKING HATE GO
-	Q := 1. / (math.Pow(2, 1./reso) - math.Pow(2, -1./reso))
 
 	if *ffile == `` {
 		flag.Usage()
 		os.Exit(1)
 	}
 	wav := common.INeedAWav(*ffile)
+
+	F0 := *ff0
+	fs := float64(wav.Properties().Samplerate)
+	nfft := *fnfft
+	reso := float64(*freso) // Frequency bins per octave
+	// I FUCKING HATE GO
+	Q := 1. / (math.Pow(2, 1./reso) - math.Pow(2, -1./reso))
+
+	nocts := math.Log2(fs) - math.Log2(F0)
+	height := int(nocts * reso)
+	width := nfft // /2 + 1 // aka nbins
 
 	bibuf := make2[float64](wav.Properties().Nch, nfft)
 	buf := make([]float64, nfft)
@@ -68,11 +71,12 @@ func main() {
 	for i := range height {
 		copy(Y, X)
 		f := F0 * math.Pow(2, float64(i-1)/reso)
-		bw := f / Q
+		bw := *fq * f / Q
 		if i == 0 {
 			f, bw = 0, 2*F0
 		}
-		bandpasshann(Y, (f-bw)/fs*nfft/2, (f+bw)/fs*nfft/2)
+		sc := float64(nfft) / fs / 2
+		bandpasshann(Y, (f-bw)*sc, (f+bw)*sc)
 		fft.Sequence(Z, Y)
 		cmplxs.Abs(frame[i], Z)
 		for s := range frame[i] {
@@ -86,6 +90,14 @@ func bandpasshann(out []complex128, from, to float64) {
 	for i := range out {
 		x := unmix(from, to, clamp(from, to, float64(i)))
 		out[i] *= complex(0.5*(1-math.Cos(2*math.Pi*x)), 0)
+	}
+}
+
+func bandpasssinc(out []complex128, from, to float64) {
+	for i := range out {
+		x := unmix(from, to, clamp(from, to, float64(i)))
+		xx := math.Pi * (x - 1)
+		out[i] *= complex(bitsafe(math.Sin(xx)/xx), 0)
 	}
 }
 
