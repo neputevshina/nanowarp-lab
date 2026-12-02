@@ -2,13 +2,14 @@ package main
 
 import (
 	"flag"
+	"fmt"
 	"math"
+	"math/cmplx"
 	"os"
 	"slices"
 
 	"github.com/neputevshina/nanowarp-lab/common"
 	"github.com/neputevshina/nanowarp-lab/common/window"
-	"gonum.org/v1/gonum/cmplxs"
 	"gonum.org/v1/gonum/dsp/fourier"
 	"gonum.org/v1/gonum/floats"
 )
@@ -19,6 +20,7 @@ var ff0 = flag.Float64("f0", 30, "fundamental frequency of the transform in `hz`
 var fnfft = flag.Int("nfft", 16384, "nfft in `samples`")
 var freso = flag.Int("v", 96, "vertical resolution in bins per octave")
 var fq = flag.Float64("q", 10, "bandwidth in multiples of q")
+var fmode = flag.String("mode", `log`, "type of output: “linear”, “log” or “phase”")
 
 func main() {
 	flag.Parse()
@@ -68,6 +70,19 @@ func main() {
 	frame := make2[float64](height, nfft)
 	// frame2 := make([]float64, nfft)
 	// _ = frame2
+	imode := 0
+	switch *fmode {
+	case `log`:
+		imode = 0
+	case `linear`:
+		imode = 1
+	case `phase`:
+		imode = 2
+	default:
+		fmt.Fprintln(os.Stderr, `unknown mode “`, *fmode, `”`)
+		flag.Usage()
+		os.Exit(1)
+	}
 	for i := range height {
 		copy(Y, X)
 		f := F0 * math.Pow(2, float64(i-1)/reso)
@@ -78,9 +93,16 @@ func main() {
 		sc := float64(nfft) / fs / 2
 		bandpasshann(Y, (f-bw)*sc, (f+bw)*sc)
 		fft.Sequence(Z, Y)
-		cmplxs.Abs(frame[i], Z)
 		for s := range frame[i] {
-			frame[i][s] = math.Log1p(frame[i][s])
+			switch imode {
+			case 0:
+				frame[i][s] = math.Log1p(cmplx.Abs(Z[s]))
+			case 1:
+				frame[i][s] = cmplx.Abs(Z[s])
+			case 2:
+				frame[i][s] = cmplx.Phase(Z[s])
+			}
+
 		}
 	}
 	dumpTexture(nil, frame, `asdf.png`)
