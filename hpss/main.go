@@ -116,7 +116,7 @@ func main() {
 		frames := windowed[0]
 
 		if *ffat > 0 {
-			mono(mid, frames[now-1])
+			mono(mid, frames[now+1])
 			smolbank.Insert(mid)
 			smolbank.Take(d)
 		} else {

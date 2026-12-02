@@ -1,0 +1,57 @@
+package main
+
+import (
+	"image"
+	"image/color"
+	"image/png"
+	"os"
+
+	"golang.org/x/exp/constraints"
+)
+
+func unmix[F constraints.Float](a, b, x F) F {
+	return (x - a) / (b - a)
+}
+
+func clamp[T constraints.Ordered](a, b, x T) T {
+	return max(a, min(b, x))
+}
+
+func make2[T any](j, i int) (v [][]T) {
+	v = make([][]T, j)
+	for j := range j {
+		v[j] = make([]T, i)
+	}
+	return
+}
+
+func dumpTexture[T constraints.Integer | constraints.Float](err error, data [][]T, topath string) error {
+	type S = []T
+	n, x := data[0][0], data[0][0]
+	for _, s := range data {
+		for _, e := range s {
+			n = min(n, e)
+			x = max(x, e)
+		}
+	}
+
+	height := len(data[0])
+	width := len(data)
+
+	scale := 255.0 / float64(x-n)
+	offset := float64(-n) * scale
+
+	img := image.NewGray(image.Rect(0, 0, width, height))
+	for x := range width {
+		for y := range height {
+			v := float64(data[x][y])*scale + offset
+			img.SetGray(x, y, color.Gray{Y: uint8(max(0, min(255, v+0.5)))})
+		}
+	}
+
+	file, err := os.Create(topath)
+	if err != nil {
+		return err
+	}
+	return png.Encode(file, img)
+}
