@@ -20,7 +20,7 @@ func main() {
 	flag.Parse()
 
 	const nfft = 4096
-	const fs = 48000
+	const fs = 44100
 	const reso = 96      // Frequency bins per octave
 	const F0 = fs / nfft // Fundamental of nfft-sized grain
 

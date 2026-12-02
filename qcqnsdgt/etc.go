@@ -35,8 +35,8 @@ func dumpTexture[T constraints.Integer | constraints.Float](err error, data [][]
 		}
 	}
 
-	height := len(data[0])
-	width := len(data)
+	height := len(data)
+	width := len(data[0])
 
 	scale := 255.0 / float64(x-n)
 	offset := float64(-n) * scale
@@ -44,8 +44,8 @@ func dumpTexture[T constraints.Integer | constraints.Float](err error, data [][]
 	img := image.NewGray(image.Rect(0, 0, width, height))
 	for x := range width {
 		for y := range height {
-			v := float64(data[x][y])*scale + offset
-			img.SetGray(x, y, color.Gray{Y: uint8(max(0, min(255, v+0.5)))})
+			v := float64(data[y][x])*scale + offset
+			img.SetGray(x, height-y, color.Gray{Y: uint8(max(0, min(255, v+0.5)))})
 		}
 	}
 
