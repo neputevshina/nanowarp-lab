@@ -51,10 +51,8 @@ func WarpHandle(gr dspio.GrainSeeker, wr dspio.SignalWriter,
 	countdown := future
 	countup := -1
 
-	var (
-		lead [][]float64
-		rerr error
-	)
+	lead := make2[float64](gr.NchRead(), grainsize)
+	var rerr error
 
 	nfft := fft.Len()
 	nvl := make([]float64, len(envelopes))
@@ -67,7 +65,7 @@ func WarpHandle(gr dspio.GrainSeeker, wr dspio.SignalWriter,
 		if countup >= 0 {
 			countup++
 		} else {
-			lead, rerr = gr.GrainSeek(nil, int64(i-grainsize/2), grainsize)
+			rerr = gr.GrainSeek(nil, int64(i-grainsize/2), lead)
 			if rerr == io.EOF {
 				countup = 0 // Prepare to close.
 			} else if rerr != nil {

@@ -6,8 +6,8 @@ import (
 	"os"
 	"slices"
 
+	"github.com/neputevshina/nanowarp-lab/common"
 	"github.com/neputevshina/nanowarp-lab/common/window"
-	"github.com/neputevshina/nanowarp/dspio/wavio"
 	"gonum.org/v1/gonum/cmplxs"
 	"gonum.org/v1/gonum/dsp/fourier"
 	"gonum.org/v1/gonum/floats"
@@ -19,10 +19,10 @@ var foffset = flag.Int("off", 0, "`offset` at which transform is calculated")
 func main() {
 	flag.Parse()
 
-	const nfft = 4096
+	const nfft = 1 << 14
 	const fs = 44100
-	const reso = 96      // Frequency bins per octave
-	const F0 = fs / nfft // Fundamental of nfft-sized grain
+	const reso = 96          // Frequency bins per octave
+	const F0 = 4 * fs / nfft // Fundamental of this transform
 
 	nocts := math.Log2(nfft) // Number of octaves between F0 and Fs.
 	height := int(nocts * reso)
@@ -35,11 +35,7 @@ func main() {
 		flag.Usage()
 		os.Exit(1)
 	}
-	file, err := os.Open(*ffile)
-	if err != nil {
-		panic(err)
-	}
-	wav, err := wavio.NewDecoder(file)
+	wav := common.INeedAWav(*ffile)
 
 	bibuf := make2[float64](wav.Properties().Nch, nfft)
 	buf := make([]float64, nfft)
@@ -51,7 +47,7 @@ func main() {
 	window.Hann(win)
 	fft := fourier.NewCmplxFFT(nfft)
 
-	err = wav.GrainSeek(err, int64(*foffset), bibuf)
+	err := wav.GrainSeek(nil, int64(*foffset), bibuf)
 	if err != nil {
 		panic(err)
 	}
@@ -72,13 +68,16 @@ func main() {
 	for i := range height {
 		copy(Y, X)
 		f := F0 * math.Pow(2, float64(i-1)/reso)
-		bw := 10 * f / Q
+		bw := f / Q
 		if i == 0 {
 			f, bw = 0, 2*F0
 		}
-		bandpasshann(Y, (f-bw)/fs*nfft, (f+bw)/fs*nfft)
+		bandpasshann(Y, (f-bw)/fs*nfft/2, (f+bw)/fs*nfft/2)
 		fft.Sequence(Z, Y)
 		cmplxs.Abs(frame[i], Z)
+		for s := range frame[i] {
+			frame[i][s] = math.Log1p(frame[i][s])
+		}
 	}
 	dumpTexture(nil, frame, `asdf.png`)
 }
