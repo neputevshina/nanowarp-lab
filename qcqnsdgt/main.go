@@ -15,12 +15,12 @@ import (
 )
 
 var ffile = flag.String("i", "", "input WAV `path`")
-var foffset = flag.Int("off", 0, "`offset` at which transform is calculated")
+var foffset = flag.Int("off", 0, "sample `offset` in file at which transform is calculated")
 var ff0 = flag.Float64("f0", 30, "fundamental frequency of the transform in `hz`")
 var fnfft = flag.Int("nfft", 16384, "nfft in `samples`")
 var freso = flag.Int("v", 96, "vertical resolution in bins per octave")
 var fq = flag.Float64("q", 10, "bandwidth in multiples of q")
-var fmode = flag.String("mode", `log`, "type of output: “linear”, “log” or “phase”")
+var fmode = flag.String("mode", `log`, "type of output: “linear”, “log”, “phase”, “cif” or “lgd”")
 
 func main() {
 	flag.Parse()
@@ -44,12 +44,18 @@ func main() {
 
 	bibuf := make2[float64](wav.Properties().Nch, nfft)
 	buf := make([]float64, nfft)
+	buf2 := make([]float64, nfft)
 	cbuf := make([]complex128, nfft)
+	cbuf2 := make([]complex128, nfft)
 	X := make([]complex128, width)
+	Xd := make([]complex128, width)
 	Y := make([]complex128, width)
+	Yd := make([]complex128, width)
 	Z := make([]complex128, width)
+	Zd := make([]complex128, width)
 	win := slices.Clone(buf)
 	window.Hann(win)
+	dx := window.Dx(win)
 	fft := fourier.NewCmplxFFT(nfft)
 
 	err := wav.GrainSeek(nil, int64(*foffset), bibuf)
@@ -58,13 +64,17 @@ func main() {
 	}
 	for ch := range bibuf {
 		floats.Add(buf, bibuf[ch])
+		floats.Add(buf2, bibuf[ch])
 	}
 	floats.Mul(buf, win)
+	floats.Mul(buf2, dx)
 	for i := range buf {
 		cbuf[i] = complex(buf[i], 0)
+		cbuf2[i] = complex(buf2[i], 0)
 	}
 
 	fft.Coefficients(X, cbuf)
+	fft.Coefficients(Xd, cbuf2)
 
 	// Now for the fun part!
 	frame := make2[float64](height, nfft)
@@ -78,6 +88,10 @@ func main() {
 		imode = 1
 	case `phase`:
 		imode = 2
+	case `cif`:
+		imode = 3
+	case `lgd`:
+		imode = 4
 	default:
 		fmt.Fprintln(os.Stderr, `unknown mode “`, *fmode, `”`)
 		flag.Usage()
@@ -85,6 +99,7 @@ func main() {
 	}
 	for i := range height {
 		copy(Y, X)
+		copy(Yd, Xd)
 		f := F0 * math.Pow(2, float64(i-1)/reso)
 		bw := *fq * f / Q
 		if i == 0 {
@@ -93,6 +108,10 @@ func main() {
 		sc := float64(nfft) / fs / 2
 		bandpasshann(Y, (f-bw)*sc, (f+bw)*sc)
 		fft.Sequence(Z, Y)
+		if imode == 3 {
+			bandpasshanncif(Yd, (f-bw)*sc, (f+bw)*sc)
+			fft.Sequence(Zd, Yd)
+		}
 		for s := range frame[i] {
 			switch imode {
 			case 0:
@@ -101,8 +120,11 @@ func main() {
 				frame[i][s] = cmplx.Abs(Z[s])
 			case 2:
 				frame[i][s] = cmplx.Phase(Z[s])
+			case 3:
+				frame[i][s] = clamp(-3, 3, imag(Z[s]/Zd[s])/math.Pi/2)
+			case 4:
+				panic(`unimplemented`)
 			}
-
 		}
 	}
 	dumpTexture(nil, frame, `asdf.png`)
@@ -115,18 +137,9 @@ func bandpasshann(out []complex128, from, to float64) {
 	}
 }
 
-func bandpasssinc(out []complex128, from, to float64) {
+func bandpasshanncif(out []complex128, from, to float64) {
 	for i := range out {
 		x := unmix(from, to, clamp(from, to, float64(i)))
-		xx := math.Pi * (x - 1)
-		out[i] *= complex(bitsafe(math.Sin(xx)/xx), 0)
-	}
-}
-
-func bandpasshann2(out []float64, from, to float64) {
-	for i := range out {
-		x := unmix(from, to, clamp(from, to, float64(i)))
-
-		out[i] = 0.5 * (1 - math.Cos(2*math.Pi*x))
+		out[i] *= complex(-math.Pi*math.Sin(2*math.Pi*(x-0.5)), 0)
 	}
 }
