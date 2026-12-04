@@ -1,5 +1,7 @@
 github.com/neputevshina/nanowarp v0.7.1 h1:bckff5lcB8JqpQ5ISh78DfN1h0/ncXDFTNy9Ad0470U=
 github.com/neputevshina/nanowarp v0.7.1/go.mod h1:fD6YLoWCIhkjq2eEAM9mfVuo3wYWp/qu9e3pE55nabc=
+github.com/neputevshina/pffft v0.0.0-20261204200316-44a4af12eb7b h1:R5AQej1zMZIJwJW8iHIMoAKEpVj2DPzY4/ggbhZVHec=
+github.com/neputevshina/pffft v0.0.0-20261204200316-44a4af12eb7b/go.mod h1:If755YFnScm/lRDc3FYeFOvh4nEJ0R4gFSEhlHqNZFQ=
 golang.org/x/exp v0.0.0-20261201173642-769317750722 h1:VosQxzHsylmMUdAOvSmy86vLnKp0f828pM1YXo1mpy4=
 golang.org/x/exp v0.0.0-20261201173642-769317750722/go.mod h1:VuBSChp6hKKsNlZeim+zdYf6WqX/LiHrHn6IRHeBvM4=
 golang.org/x/sys v0.50.0 h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=

@@ -2,6 +2,8 @@ github.com/neputevshina/nanowarp v0.6.13 h1:BOTyoq3TIbO+2m8WY+L11vmySA50FN5ZjYkn
 github.com/neputevshina/nanowarp v0.6.13/go.mod h1:fD6YLoWCIhkjq2eEAM9mfVuo3wYWp/qu9e3pE55nabc=
 github.com/neputevshina/nanowarp v0.7.1 h1:bckff5lcB8JqpQ5ISh78DfN1h0/ncXDFTNy9Ad0470U=
 github.com/neputevshina/nanowarp v0.7.1/go.mod h1:fD6YLoWCIhkjq2eEAM9mfVuo3wYWp/qu9e3pE55nabc=
+github.com/neputevshina/pffft v0.0.0-20261204184705-8f6a12fb4fc7 h1:PwF6TfDijrLCJXAFaq5g01zRfiRxnW+UVe3+FcB5AuM=
+github.com/neputevshina/pffft v0.0.0-20261204184705-8f6a12fb4fc7/go.mod h1:If755YFnScm/lRDc3FYeFOvh4nEJ0R4gFSEhlHqNZFQ=
 golang.org/x/exp v0.0.0-20251002181428-27f1f14c8bb9 h1:TQwNpfvNkxAVlItJf6Cr5JTsVZoC/Sj7K3OZv2Pc14A=
 golang.org/x/exp v0.0.0-20251002181428-27f1f14c8bb9/go.mod h1:TwQYMMnGpvZyc+JpB/UAuTNIsVJifOlSkrZkhcvpVUk=
 golang.org/x/exp v0.0.0-20261201173642-769317750722 h1:VosQxzHsylmMUdAOvSmy86vLnKp0f828pM1YXo1mpy4=

@@ -10,13 +10,13 @@ import (
 
 	"github.com/neputevshina/nanowarp-lab/common"
 	"github.com/neputevshina/nanowarp-lab/common/window"
-	"gonum.org/v1/gonum/dsp/fourier"
+	"github.com/neputevshina/pffft"
 	"gonum.org/v1/gonum/floats"
 )
 
 var ffile = flag.String("i", "", "input WAV `path`")
 var foffset = flag.Int("off", 0, "sample `offset` in file at which transform is calculated")
-var ff0 = flag.Float64("f0", 30, "fundamental frequency of the transform in `hz`")
+var ff0 = flag.Float64("f0", 22.05, "fundamental frequency of the transform in `hz`")
 var fnfft = flag.Int("nfft", 16384, "nfft in `samples`")
 var freso = flag.Int("v", 96, "vertical resolution in bins per octave")
 var fq = flag.Float64("q", 10, "bandwidth in multiples of q")
@@ -59,8 +59,8 @@ func main() {
 	window.Hann(win)
 	dx := window.Dx(win)
 
-	fft := fourier.NewFFT(nfft)
-	fft2 := fourier.NewCmplxFFT(width)
+	fft := pffft.NewFFT(nfft)
+	fft2 := pffft.NewComplexFFT(width)
 
 	err := wav.GrainSeek(nil, int64(*foffset), bibuf)
 	if err != nil {
@@ -70,7 +70,7 @@ func main() {
 		floats.Add(buf, bibuf[ch])
 		floats.Add(buf2, bibuf[ch])
 	}
-	floats.Mul(buf, win)
+	// floats.Mul(buf, win)
 	floats.Mul(buf2, dx)
 	fft.Coefficients(X, buf)
 	fft.Coefficients(Xd, buf2)
@@ -123,8 +123,9 @@ func main() {
 		copy(B, Y[j:j+width])
 		fft2.Sequence(Z, B)
 		if imode == 3 {
-			bandpasshanncif(Yd, (f-bw)*sc, (f+bw)*sc)
-			fft2.Sequence(Zd, Yd)
+			clear(B)
+			copy(B, Y[j:j+width])
+			fft2.Sequence(Zd, B)
 		}
 		for s := range frame[i] {
 			switch imode {
@@ -135,7 +136,10 @@ func main() {
 			case 2:
 				frame[i][s] = cmplx.Phase(Z[s])
 			case 3:
-				frame[i][s] = clamp(-3, 3, imag(Z[s]/Zd[s])/math.Pi/2)
+				if cmplx.Abs(Z[s]) > 0 {
+					// println(imag(Zd[s]/Z[s]) / math.Pi)
+					frame[i][clamp(0, width-1, s+int(imag(Zd[s]/Z[s])/math.Pi))] += math.Log1p(cmplx.Abs(Z[s]))
+				}
 			case 4:
 				panic(`unimplemented`)
 			}
