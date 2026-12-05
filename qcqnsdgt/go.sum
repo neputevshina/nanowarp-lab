@@ -1,9 +1,9 @@
-github.com/neputevshina/nanowarp v0.7.1 h1:bckff5lcB8JqpQ5ISh78DfN1h0/ncXDFTNy9Ad0470U=
-github.com/neputevshina/nanowarp v0.7.1/go.mod h1:fD6YLoWCIhkjq2eEAM9mfVuo3wYWp/qu9e3pE55nabc=
-github.com/neputevshina/pffft v0.0.0-20261204200316-44a4af12eb7b h1:R5AQej1zMZIJwJW8iHIMoAKEpVj2DPzY4/ggbhZVHec=
-github.com/neputevshina/pffft v0.0.0-20261204200316-44a4af12eb7b/go.mod h1:If755YFnScm/lRDc3FYeFOvh4nEJ0R4gFSEhlHqNZFQ=
-golang.org/x/exp v0.0.0-20261201173642-769317750722 h1:VosQxzHsylmMUdAOvSmy86vLnKp0f828pM1YXo1mpy4=
-golang.org/x/exp v0.0.0-20261201173642-769317750722/go.mod h1:VuBSChp6hKKsNlZeim+zdYf6WqX/LiHrHn6IRHeBvM4=
+github.com/neputevshina/nanowarp v0.7.2 h1:/hiQLz+yIGKGKHbC0eS1mtV4odgQVL58uH3e30BqH1Q=
+github.com/neputevshina/nanowarp v0.7.2/go.mod h1:3Jq8+KMZEsDtppBahwJW8ee8I5Bs2hf9FtbybMqvFL0=
+github.com/neputevshina/pffft v1.0.1 h1:fX4bYyWG1ZLxKqill6lNdfkN5lhJT2LLhm8LsTABLrQ=
+github.com/neputevshina/pffft v1.0.1/go.mod h1:If755YFnScm/lRDc3FYeFOvh4nEJ0R4gFSEhlHqNZFQ=
+golang.org/x/exp v0.0.0-20261204195416-b0c589a68986 h1:8zvnTcJbUY2KnE3LVyFZsRg5sliuz8/ILCnHYNWwgxM=
+golang.org/x/exp v0.0.0-20261204195416-b0c589a68986/go.mod h1:VuBSChp6hKKsNlZeim+zdYf6WqX/LiHrHn6IRHeBvM4=
 golang.org/x/sys v0.50.0 h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=
 golang.org/x/sys v0.50.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
 golang.org/x/term v0.45.0 h1:NwWyBmoJCbfTHpxrWoZ9C6/VxOf7ic219I8xZZFdrf0=

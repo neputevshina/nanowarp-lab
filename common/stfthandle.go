@@ -5,7 +5,7 @@ import (
 	"slices"
 
 	"github.com/neputevshina/nanowarp/dspio"
-	"github.com/neputevshina/nanowarp/pffft"
+	"github.com/neputevshina/pffft"
 	"gonum.org/v1/gonum/floats"
 )
 

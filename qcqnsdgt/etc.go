@@ -18,6 +18,13 @@ func clamp[T constraints.Ordered](a, b, x T) T {
 	return max(a, min(b, x))
 }
 
+func logunmix(a, b, x float64) float64 {
+	return math.Log(x/a) / math.Log(b/a)
+}
+func logmix(a, b, x float64) float64 {
+	return a * math.Pow(b/a, x)
+}
+
 func make2[T any](j, i int) (v [][]T) {
 	v = make([][]T, j)
 	for j := range j {
