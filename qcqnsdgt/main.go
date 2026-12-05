@@ -42,7 +42,7 @@ func main() {
 	nocts := math.Log2(fs) - math.Log2(F0)
 	height := int(reso*nocts + 1)
 
-	f := F0 * math.Pow(2, float64(height-1)/reso-1)
+	f := F0 * math.Pow(2, float64(height-1)/reso) / 2
 	maxbw := *fq * f / Q
 	width := pffft.NearestNfft(int(maxbw*float64(nfft)/fs) / 2)
 
@@ -112,9 +112,9 @@ func main() {
 			Y[w] *= complex(multo[w], 0)
 		}
 
-		j := clamp(0, nfft, int((f-bw/2)*sc))
+		j := max(0, int((f-bw/2)*sc))
 		clear(B)
-		copy(B, Y[j:j+width])
+		copy(B, Y[j:min(nfft/2+1, j+width)])
 		fft2.Sequence(Z, B)
 
 		for s := range frame[i] {
