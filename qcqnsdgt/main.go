@@ -11,7 +11,6 @@ import (
 	"github.com/neputevshina/nanowarp-lab/common"
 	"github.com/neputevshina/nanowarp-lab/common/window"
 	"github.com/neputevshina/pffft"
-	"gonum.org/v1/gonum/dsp/fourier"
 	"gonum.org/v1/gonum/floats"
 )
 
@@ -33,7 +32,7 @@ func main() {
 	wav := common.INeedAWav(*ffile)
 
 	fs := float64(wav.Properties().Samplerate)
-	nfft := *fnfft
+	nfft := pffft.NearestNfft(*fnfft)
 	reso := float64(*freso) // Frequency bins per octave
 	// I FUCKING HATE GO
 	Q := 1. / (math.Pow(2, 1./reso) - math.Pow(2, -1./reso))
@@ -59,8 +58,7 @@ func main() {
 	window.Hann(win)
 
 	fft := pffft.NewFFT(nfft)
-	// fft2 := pffft.NewComplexFFT(width)
-	fft2 := fourier.NewCmplxFFT(width)
+	fft2 := pffft.NewComplexFFT(width)
 
 	err := wav.GrainSeek(nil, int64(*foffset), bibuf)
 	if err != nil {
