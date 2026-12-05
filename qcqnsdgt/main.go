@@ -42,7 +42,7 @@ func main() {
 	nocts := math.Log2(fs) - math.Log2(F0)
 	height := int(reso*nocts + 1)
 
-	f := F0 * math.Pow(2, float64(height-1)/reso-1)
+	f := F0 * math.Pow(2, float64(height-1)/reso)
 	maxbw := *fq * f / Q
 	width := pffft.NearestNfft(int(maxbw*float64(nfft)/fs) / 2)
 
@@ -93,7 +93,7 @@ func main() {
 		os.Exit(1)
 	}
 	for i := range height {
-		f := F0 * math.Pow(2, float64(i-1)/reso-1)
+		f := F0 * math.Pow(2, float64(i-1)/reso)
 		bw := *fq * f / Q
 		if i == 0 {
 			f, bw = 0, 2*F0
