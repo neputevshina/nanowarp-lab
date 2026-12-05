@@ -18,8 +18,8 @@ var ffile = flag.String("i", "", "input WAV `path`")
 var foffset = flag.Int("off", 0, "sample `offset` in file at which transform is calculated")
 var ff0 = flag.Float64("f0", 22.05, "fundamental frequency of the transform in `hz`")
 var fnfft = flag.Int("nfft", 16384, "nfft in `samples`")
-var freso = flag.Int("v", 96, "vertical resolution in bins per octave")
-var fq = flag.Float64("q", 10, "bandwidth in multiples of q")
+var freso = flag.Int("v", 36, "vertical resolution in bins per octave")
+var fq = flag.Float64("q", 1, "bandwidth in multiples of q")
 var fmode = flag.String("mode", `log`, "type of output: “linear”, “log”, “phase”, “cif”, “lgd” or “windows”")
 
 func main() {
