@@ -11,6 +11,7 @@ import (
 	"github.com/neputevshina/nanowarp-lab/common"
 	"github.com/neputevshina/nanowarp-lab/common/window"
 	"github.com/neputevshina/pffft"
+	"gonum.org/v1/gonum/dsp/fourier"
 	"gonum.org/v1/gonum/floats"
 )
 
@@ -44,7 +45,7 @@ func main() {
 
 	f := F0 * math.Pow(2, float64(height-1)/reso) / 2
 	maxbw := *fq * f / Q
-	width := pffft.NearestNfft(int(maxbw*float64(nfft)/fs) / 2)
+	width := pffft.NearestNfft(int(maxbw * float64(nfft) / fs))
 
 	println(f, reso, maxbw, width)
 
@@ -58,7 +59,8 @@ func main() {
 	window.Hann(win)
 
 	fft := pffft.NewFFT(nfft)
-	fft2 := pffft.NewComplexFFT(width)
+	// fft2 := pffft.NewComplexFFT(width)
+	fft2 := fourier.NewCmplxFFT(width)
 
 	err := wav.GrainSeek(nil, int64(*foffset), bibuf)
 	if err != nil {
@@ -98,7 +100,8 @@ func main() {
 		if i == 0 {
 			f, bw = 0, 2*F0
 		}
-		sc := float64(nfft/2+1) / fs
+		nbins := nfft/2 + 1
+		sc := float64(nbins) / fs
 
 		bandpasshann(multo, (f-bw/2)*sc, (f+bw/2)*sc)
 
@@ -114,7 +117,7 @@ func main() {
 
 		j := max(0, int((f-bw/2)*sc))
 		clear(B)
-		copy(B, Y[j:min(nfft/2+1, j+width)])
+		copy(B, Y[j:min(nbins, j+width)])
 		fft2.Sequence(Z, B)
 
 		for s := range frame[i] {
