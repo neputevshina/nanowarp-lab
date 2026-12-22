@@ -21,8 +21,8 @@ func main() {
 	var frames2 [][]float64
 
 	// TODO Hz values are broken.
-	s1 := dspio.NewGrainReader(nfft, nfft/4/8, newsweep(fs, 80, fs/2, 2*fs))
-	s2 := dspio.NewGrainReader(nfft, nfft/4, newsweep(fs, 80, fs/2, 8*2*fs))
+	s1 := dspio.NewOfflineGrainReader(nfft, nfft/4/8, newsweep(fs, 20, fs/2, 2*fs))
+	s2 := dspio.NewOfflineGrainReader(nfft, nfft/4, newsweep(fs, 20, fs/2, 8*2*fs))
 
 	common.StftHandle(s1, nil, fft, [][]float64{window.Kaiser(nfft, 3)}, 0, 0, func(out [][]complex128, frames [][][][]complex128, preanalyze bool) {
 		ue := make([]float64, nbins)
@@ -58,8 +58,6 @@ type sweepreader struct {
 	fs float64
 }
 
-func (s *sweepreader) NchRead() int { return 1 }
-
 func (s *sweepreader) SignalRead(prr error, buf [][]float64) (n int, err error) {
 	if prr != nil {
 		return 0, prr
@@ -73,12 +71,17 @@ func (s *sweepreader) SignalRead(prr error, buf [][]float64) (n int, err error) 
 		if s.now >= s.tsa || i >= len(buf[0]) {
 			return int(s.tsa - c), nil
 		}
-		sec := s.now / s.fs / 2
-		x := logmix(s.fromhz, s.tohz, s.now/s.tsa) * sec
-		buf[0][i] = math.Cos(math.Pi * x)
+		// SLOP: I've consulted with ChatGPT on how to do that and it decided I
+		// need integrated phase.
+		ratio := math.Log(s.tohz / s.fromhz)
+		phase := 2 * math.Pi * (s.tsa / s.fs) / ratio *
+			s.fromhz * (math.Pow(s.tohz/s.fromhz, s.now/s.tsa) - 1) // Almost logmix :(
+		buf[0][i] = math.Cos(phase)
 		s.now++
 	}
 }
+
+func (s *sweepreader) NchRead() int { return 1 }
 
 func newsweep(fs, fromhz, tohz float64, lensa int) *sweepreader {
 	return &sweepreader{fromhz: fromhz, tohz: tohz, tsa: float64(lensa), fs: fs}
