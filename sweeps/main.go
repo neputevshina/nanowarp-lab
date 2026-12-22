@@ -8,7 +8,6 @@ import (
 	"github.com/neputevshina/nanowarp-lab/common/window"
 	"github.com/neputevshina/nanowarp/dspio"
 	"github.com/neputevshina/pffft"
-	"gonum.org/v1/gonum/cmplxs"
 )
 
 func main() {
@@ -37,7 +36,8 @@ func main() {
 				continue
 			}
 			disp := math.Abs((grainwrap(nfft, real(xt/x)) / float64(nfft/2)))
-			ue[w] = bitsafe(((1 - min(1, disp*sf)) / (1 - disp))) // Best at slope = 0.5
+			ue[w] = bitsafe(1 - disp)
+			// ue[w] = bitsafe(((1 - min(1, disp*sf)) / (1 - disp))) // Best at slope = 0.5
 			// p := logmix(3, 0.3, float64(w)/float64(nbins))
 			// ue[w] = math.Pow(bitsafe(max(0, 1-sf/p*min(p/sf, disp))), p)
 			// ue[w] = bitsafe(max(0, 1-sf*disp))
@@ -45,9 +45,17 @@ func main() {
 		frames1 = append(frames1, ue)
 	})
 
-	common.StftHandle(s2, nil, fft, [][]float64{kaiser}, 0, 0, func(out [][]complex128, frames [][][][]complex128, preanalyze bool) {
+	common.StftHandle(s2, nil, fft, [][]float64{kaiser, window.T(kaiser)}, 0, 0, func(out [][]complex128, frames [][][][]complex128, preanalyze bool) {
 		ue := make([]float64, nbins)
-		cmplxs.Abs(ue, frames[0][0][0])
+		for w := range ue {
+			x := frames[0][0][0][w]
+			xt := frames[1][0][0][w]
+			if x == 0 && xt == 0 {
+				continue
+			}
+			disp := math.Abs((grainwrap(nfft, real(xt/x)) / float64(nfft/2)))
+			ue[w] = bitsafe(1 - disp)
+		}
 		frames2 = append(frames2, ue)
 	})
 
