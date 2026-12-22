@@ -1,0 +1,12 @@
+github.com/neputevshina/nanowarp v0.7.2 h1:/hiQLz+yIGKGKHbC0eS1mtV4odgQVL58uH3e30BqH1Q=
+github.com/neputevshina/nanowarp v0.7.2/go.mod h1:3Jq8+KMZEsDtppBahwJW8ee8I5Bs2hf9FtbybMqvFL0=
+github.com/neputevshina/pffft v1.0.1 h1:fX4bYyWG1ZLxKqill6lNdfkN5lhJT2LLhm8LsTABLrQ=
+github.com/neputevshina/pffft v1.0.1/go.mod h1:If755YFnScm/lRDc3FYeFOvh4nEJ0R4gFSEhlHqNZFQ=
+golang.org/x/exp v0.0.0-20261204195416-b0c589a68986 h1:8zvnTcJbUY2KnE3LVyFZsRg5sliuz8/ILCnHYNWwgxM=
+golang.org/x/exp v0.0.0-20261204195416-b0c589a68986/go.mod h1:VuBSChp6hKKsNlZeim+zdYf6WqX/LiHrHn6IRHeBvM4=
+golang.org/x/sys v0.50.0 h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=
+golang.org/x/sys v0.50.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
+golang.org/x/term v0.45.0 h1:NwWyBmoJCbfTHpxrWoZ9C6/VxOf7ic219I8xZZFdrf0=
+golang.org/x/term v0.45.0/go.mod h1:9aqxs0blBcrm/n0L9QW0aRVD+ktan8ssZromtqJC43w=
+gonum.org/v1/gonum v0.17.0 h1:VbpOemQlsSMrYmn7T2OUvQ4dqxQXU+ouZFQsZOx50z4=
+gonum.org/v1/gonum v0.17.0/go.mod h1:El3tOrEuMpv2UdMrbNlKEh9vd86bmQ6vqIcDwxEOc1E=
