@@ -10,6 +10,11 @@ import (
 	"golang.org/x/exp/constraints"
 )
 
+// mix is a linear interpolation.
+func mix[F constraints.Float](a, b, x F) F {
+	return a*(1-x) + b*x
+}
+
 func unmix[F constraints.Float](a, b, x F) F {
 	return (x - a) / (b - a)
 }
@@ -69,4 +74,13 @@ func dumpTexture[T constraints.Integer | constraints.Float](err error, data [][]
 		return err
 	}
 	return png.Encode(file, img)
+}
+
+func grainwrap(nfft int, x float64) float64 {
+	nf := float64(nfft)
+	r := math.Mod(x+nf/2, nf)
+	if r < 0 {
+		r += nf
+	}
+	return r - nf/2
 }

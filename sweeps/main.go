@@ -21,16 +21,31 @@ func main() {
 	var frames2 [][]float64
 
 	// TODO Hz values are broken.
-	s1 := dspio.NewOfflineGrainReader(nfft, nfft/4/8, newsweep(fs, 20, fs/2, 2*fs))
-	s2 := dspio.NewOfflineGrainReader(nfft, nfft/4, newsweep(fs, 20, fs/2, 8*2*fs))
+	const sf = 8
+	s1 := dspio.NewOfflineGrainReader(nfft, nfft/4/sf, newsweep(fs, 20, fs/2, 2*fs))
+	s2 := dspio.NewOfflineGrainReader(nfft, nfft/4, newsweep(fs, 20, fs/2, sf*2*fs))
+	_ = s2
 
-	common.StftHandle(s1, nil, fft, [][]float64{window.Kaiser(nfft, 3)}, 0, 0, func(out [][]complex128, frames [][][][]complex128, preanalyze bool) {
+	kaiser := window.Kaiser(nfft, 3)
+
+	common.StftHandle(s1, nil, fft, [][]float64{kaiser, window.T(kaiser)}, 0, 0, func(out [][]complex128, frames [][][][]complex128, preanalyze bool) {
 		ue := make([]float64, nbins)
-		cmplxs.Abs(ue, frames[0][0][0])
+		for w := range ue {
+			x := frames[0][0][0][w]
+			xt := frames[1][0][0][w]
+			if x == 0 && xt == 0 {
+				continue
+			}
+			disp := math.Abs((grainwrap(nfft, real(xt/x)) / float64(nfft/2)))
+			ue[w] = bitsafe(((1 - min(1, disp*sf)) / (1 - disp))) // Best at slope = 0.5
+			// p := logmix(3, 0.3, float64(w)/float64(nbins))
+			// ue[w] = math.Pow(bitsafe(max(0, 1-sf/p*min(p/sf, disp))), p)
+			// ue[w] = bitsafe(max(0, 1-sf*disp))
+		}
 		frames1 = append(frames1, ue)
 	})
 
-	common.StftHandle(s2, nil, fft, [][]float64{window.Kaiser(nfft, 3)}, 0, 0, func(out [][]complex128, frames [][][][]complex128, preanalyze bool) {
+	common.StftHandle(s2, nil, fft, [][]float64{kaiser}, 0, 0, func(out [][]complex128, frames [][][][]complex128, preanalyze bool) {
 		ue := make([]float64, nbins)
 		cmplxs.Abs(ue, frames[0][0][0])
 		frames2 = append(frames2, ue)
