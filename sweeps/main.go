@@ -36,6 +36,7 @@ func main() {
 		frames2 = append(frames2, ue)
 	})
 
+	// FIXME Unsync
 	// for t := range frames1 {
 	// 	for w := range nbins {
 	// 		if frames2[t][w] > 0 {
