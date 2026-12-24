@@ -19,7 +19,6 @@ func main() {
 	var frames1 [][]float64
 	var frames2 [][]float64
 
-	// TODO Hz values are broken.
 	const sf = 8
 	s1 := dspio.NewOfflineGrainReader(nfft, nfft/4/sf, newsweep(fs, 20, fs/2, 2*fs))
 	s2 := dspio.NewOfflineGrainReader(nfft, nfft/4, newsweep(fs, 20, fs/2, sf*2*fs))
